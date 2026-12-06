@@ -13,6 +13,6 @@ versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   definition visible to `errors.Is` and `errors.As`; the map is copied.
 - `Resolve`: the first public error of a chain in `errors.As` order, as a
   `Resolved` with a never-nil, caller-owned `Params`.
-- `Registry`: every definition in declaration order, as a copy.
+- `Registry`: every definition created in the process, in creation order, as a copy.
 - `Cut`, `CutMarker`: rune-safe bound for param values, applied only when
   called.

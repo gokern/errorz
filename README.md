@@ -86,7 +86,8 @@ depends on position only:
   site.
 - `Resolved.Params` is never nil and belongs to the caller; `WithParams`
   copies its argument.
-- `Registry()` lists every definition in declaration order, so a test can pin
+- `Registry()` lists every definition created in the process, in creation order (package
+  initialization order across packages), so a test can pin
   the vocabulary instead of mirroring it by hand. Nothing reads it unless you
   call it.
 - Params are not bounded automatically. `errorz.Cut(value, limit)` shortens a

@@ -39,8 +39,9 @@
 //
 // # Registry
 //
-// Every sentinel created by [New] is recorded. [Registry] lists them in
-// declaration order; a test can compare the list with the expected
+// Every sentinel created by [New] in the process is recorded. [Registry]
+// lists them in creation order, which across packages is package
+// initialization order; a test can compare the list with the expected
 // vocabulary, which a hand-written list in the test cannot do. Nothing reads
 // the registry unless called.
 //
