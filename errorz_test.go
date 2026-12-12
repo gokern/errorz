@@ -5,12 +5,16 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/gokern/werr/v2"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/gokern/errorz"
 )
+
+// wrap adds call-site context the way an application does.
+func wrap(err error) error {
+	return fmt.Errorf("context: %w", err)
+}
 
 const (
 	kindMissing  errorz.Kind = "Missing"
@@ -108,8 +112,8 @@ func TestResolveWithoutParamsGivesEmptyNonNilMap(t *testing.T) {
 		"sentinel":   errMissing,
 		"nil map":    errMissing.WithParams(nil),
 		"empty map":  errMissing.WithParams(map[errorz.ParamKey]string{}),
-		"wrapped":    werr.Wrap(errMissing),
-		"wrapped+nm": werr.Wrap(errMissing.WithParams(nil)),
+		"wrapped":    wrap(errMissing),
+		"wrapped+nm": wrap(errMissing.WithParams(nil)),
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
@@ -153,7 +157,7 @@ func TestResolveNone(t *testing.T) {
 
 	assert.Nil(t, errorz.Resolve(nil))
 	assert.Nil(t, errorz.Resolve(errForeign))
-	assert.Nil(t, errorz.Resolve(werr.Wrap(errForeign)))
+	assert.Nil(t, errorz.Resolve(wrap(errForeign)))
 	assert.Nil(t, errorz.Resolve(errors.Join(errForeign, errOther)))
 }
 
@@ -190,15 +194,14 @@ func TestResolveThroughWrappers(t *testing.T) {
 	t.Parallel()
 
 	runJoinCases(t, map[string]joinCase{
-		"wrap":          {err: werr.Wrap(errMissing), wantCode: codeMissing},
-		"wrap of wrap":  {err: werr.Wrap(werr.Wrap(errMissing)), wantCode: codeMissing},
-		"fmt single %w": {err: fmt.Errorf("ctx: %w", errMissing), wantCode: codeMissing},
+		"wrap":         {err: wrap(errMissing), wantCode: codeMissing},
+		"wrap of wrap": {err: wrap(wrap(errMissing)), wantCode: codeMissing},
 		"sentinel, then cause": {
-			err:      werr.Wrap(errors.Join(errMissing, errForeign)),
+			err:      wrap(errors.Join(errMissing, errForeign)),
 			wantCode: codeMissing,
 		},
 		"cause, then sentinel": {
-			err:      werr.Wrap(errors.Join(errForeign, errMissing)),
+			err:      wrap(errors.Join(errForeign, errMissing)),
 			wantCode: codeMissing,
 		},
 		"nil branches dropped": {
@@ -206,7 +209,7 @@ func TestResolveThroughWrappers(t *testing.T) {
 			wantCode: codeMissing,
 		},
 		"wrapped params": {
-			err:        werr.Wrap(errMissing.WithParam(paramID, "m")),
+			err:        wrap(errMissing.WithParam(paramID, "m")),
 			wantCode:   codeMissing,
 			wantParams: map[errorz.ParamKey]string{paramID: "m"},
 		},
@@ -235,8 +238,8 @@ func TestResolveJoinTable(t *testing.T) {
 			err:      errors.Join(errConflict, errMissing),
 			wantCode: codeConflict,
 		},
-		// The ordering finding: a params error used to be looked up before
-		// any plain definition, so the second branch won here.
+		// Position decides, not params: the plain first branch wins over the
+		// params error behind it.
 		"plain, params": {
 			err:      errors.Join(errMissing, conflictParams),
 			wantCode: codeMissing,
@@ -252,11 +255,11 @@ func TestResolveJoinTable(t *testing.T) {
 			wantParams: map[errorz.ParamKey]string{paramID: "c"},
 		},
 		"wrap(join(plain, wrap(params)))": {
-			err:      werr.Wrap(errors.Join(errMissing, werr.Wrap(conflictParams))),
+			err:      wrap(errors.Join(errMissing, wrap(conflictParams))),
 			wantCode: codeMissing,
 		},
 		"foreign first, nested join": {
-			err:      errors.Join(errForeign, errors.Join(werr.Wrap(errConflict), errMissing)),
+			err:      errors.Join(errForeign, errors.Join(wrap(errConflict), errMissing)),
 			wantCode: codeConflict,
 		},
 		"nested join first branch": {

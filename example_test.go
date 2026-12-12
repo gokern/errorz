@@ -4,8 +4,6 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/gokern/werr/v2"
-
 	"github.com/gokern/errorz"
 )
 
@@ -26,7 +24,7 @@ var (
 )
 
 func ExampleResolve() {
-	err := werr.Wrap(errMemberNotFound.WithParam(exParamID, "42"))
+	err := fmt.Errorf("find member: %w", errMemberNotFound.WithParam(exParamID, "42"))
 
 	r := errorz.Resolve(err)
 	fmt.Println(r.Code, r.Kind, r.Params[exParamID])
@@ -43,7 +41,7 @@ func ExampleResolve() {
 func ExampleResolve_join() {
 	cause := fmt.Errorf("select member: %w", errReset)
 
-	err := werr.Wrap(errors.Join(errMemberNotFound, cause))
+	err := errors.Join(errMemberNotFound, cause)
 	fmt.Println(errorz.Resolve(err).Code)
 
 	both := errors.Join(errMemberNotFound, errMemberExists.WithParam(exParamID, "42"))
