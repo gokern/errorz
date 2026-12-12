@@ -239,8 +239,8 @@ func TestResolveJoinTable(t *testing.T) {
 			err:      errors.Join(errConflict, errMissing),
 			wantCode: codeConflict,
 		},
-		// The ordering finding: a params error used to be looked up before
-		// any plain definition, so the second branch won here.
+		// Position decides, not params: the plain first branch wins over the
+		// params error behind it.
 		"plain, params": {
 			err:      errors.Join(errMissing, conflictParams),
 			wantCode: codeMissing,
