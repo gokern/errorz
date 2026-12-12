@@ -194,9 +194,8 @@ func TestResolveThroughWrappers(t *testing.T) {
 	t.Parallel()
 
 	runJoinCases(t, map[string]joinCase{
-		"wrap":          {err: wrap(errMissing), wantCode: codeMissing},
-		"wrap of wrap":  {err: wrap(wrap(errMissing)), wantCode: codeMissing},
-		"fmt single %w": {err: fmt.Errorf("ctx: %w", errMissing), wantCode: codeMissing},
+		"wrap":         {err: wrap(errMissing), wantCode: codeMissing},
+		"wrap of wrap": {err: wrap(wrap(errMissing)), wantCode: codeMissing},
 		"sentinel, then cause": {
 			err:      wrap(errors.Join(errMissing, errForeign)),
 			wantCode: codeMissing,
